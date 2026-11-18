@@ -3,3 +3,9 @@
 [build]
   publish = "Estruturação site GHR"
   command = ""
+
+# Agentes do Escritório GHR (WhatsApp, captação do site, vigia do site, painel).
+# Ficam em netlify/functions; os segredos são variáveis de ambiente no painel do Netlify.
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

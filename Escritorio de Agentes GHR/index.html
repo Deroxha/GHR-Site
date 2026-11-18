@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Escritório GHR</title>
+<style>
+  :root {
+    --fundo: #0b100e; --painel: #121a16; --painel2: #18231d; --borda: #24362c;
+    --texto: #e8f2ec; --suave: #8fa89a; --verde: #3dff8f; --verde2: #1f9d55;
+    --vermelho: #ff3d4f; --amarelo: #ffd23d; --azul: #4db8ff;
+    --raio: 10px; --fonte: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--texto); font-family: var(--fonte); overflow: hidden; }
+  button { font: inherit; cursor: pointer; }
+
+  /* Barra superior */
+  .topo { position: fixed; inset: 0 0 auto 0; height: 64px; display: flex; align-items: center; gap: 12px;
+    padding: 0 16px; background: linear-gradient(#0f1813, #0b100e); border-bottom: 2px solid var(--borda); z-index: 5; }
+  .marca { font-weight: 800; letter-spacing: .5px; white-space: nowrap; }
+  .marca b { color: var(--verde); }
+  .status { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
+  .status strong { font-family: var(--mono); color: var(--verde); font-size: 15px; display: flex; align-items: center; gap: 6px; }
+  .status strong::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; animation: pulsa 1.4s infinite; }
+  .status small { color: var(--suave); font-size: 11px; white-space: nowrap; }
+  body.pausado .status strong { color: var(--amarelo); }
+  @keyframes pulsa { 50% { opacity: .35; } }
+  .hoje { margin-left: auto; display: flex; gap: 8px; }
+  .kpi { background: var(--painel2); border: 1px solid var(--borda); border-radius: 8px; padding: 4px 10px; min-width: 78px; }
+  .kpi span { display: block; font-size: 10px; color: var(--suave); text-transform: uppercase; letter-spacing: .6px; }
+  .kpi b { font-family: var(--mono); font-size: 17px; color: var(--verde); }
+  .parar { background: var(--vermelho); color: #fff; border: 0; border-radius: 8px; padding: 10px 14px; font-weight: 800;
+    letter-spacing: .5px; box-shadow: 0 0 0 2px #0006, 0 4px 0 #8a1520; white-space: nowrap; }
+  .parar:active { transform: translateY(2px); box-shadow: 0 0 0 2px #0006, 0 2px 0 #8a1520; }
+  body.pausado .parar { background: var(--verde2); box-shadow: 0 0 0 2px #0006, 0 4px 0 #0d5a2e; }
+  .demo { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 4; font-size: 12px;
+    background: #ffd23d22; color: var(--amarelo); border: 1px solid #ffd23d55; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+
+  canvas { position: fixed; inset: 64px 0 64px 0; width: 100%; height: calc(100% - 128px); display: block; image-rendering: pixelated; }
+
+  /* Barra inferior */
+  .base { position: fixed; inset: auto 0 0 0; height: 64px; display: flex; justify-content: center; gap: 6px; padding: 8px;
+    background: #0f1813; border-top: 2px solid var(--borda); z-index: 5; }
+  .base button { background: var(--painel2); color: var(--texto); border: 1px solid var(--borda); border-radius: 8px;
+    padding: 4px 12px; min-width: 72px; display: flex; flex-direction: column; align-items: center; font-size: 11px; gap: 2px; }
+  .base button i { font-style: normal; font-size: 18px; line-height: 1; }
+  .base button.ativo { border-color: var(--verde); color: var(--verde); }
+
+  /* Janelas */
+  .janela { position: fixed; z-index: 6; top: 76px; right: 16px; width: min(380px, calc(100% - 32px)); max-height: calc(100% - 156px);
+    background: #f4f1e8; color: #1c1c1c; border-radius: var(--raio); box-shadow: 0 10px 40px #000a; display: none; flex-direction: column; overflow: hidden; }
+  .janela.aberta { display: flex; }
+  .janela header { background: #1c2a22; color: #fff; padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
+  .janela header h2 { font-size: 15px; margin: 0; flex: 1; text-transform: uppercase; letter-spacing: .8px; }
+  .janela header button { background: none; border: 0; color: #fff; font-size: 20px; line-height: 1; }
+  .janela .corpo { padding: 14px; overflow: auto; font-size: 14px; line-height: 1.45; }
+  .janela h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .8px; margin: 14px 0 6px; color: #3d5a48; }
+  .janela ul { margin: 0; padding-left: 18px; }
+  .selo { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+  .selo.ativo { background: #d6f7e3; color: #0f6a35; }
+  .selo.rotina { background: #e3ecff; color: #234a9c; }
+  .selo.local { background: #fff0cc; color: #7a5600; }
+  .feed { list-style: none; padding: 0 !important; margin: 0; border: 1px solid #ddd6c6; border-radius: 8px; overflow: hidden; }
+  .feed li { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #e6e0d2; align-items: center; background: #fffdf7; }
+  .feed li:last-child { border-bottom: 0; }
+  .feed .av { width: 30px; height: 30px; border-radius: 6px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 13px; }
+  .feed .t { font-size: 13px; } .feed .t small { display: block; color: #6b6b6b; font-size: 11px; }
+  .feed time { font-family: var(--mono); font-size: 11px; color: #6b6b6b; }
+  .equipe { display: grid; gap: 8px; }
+  .equipe button { text-align: left; display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center;
+    background: #fffdf7; border: 1px solid #ddd6c6; border-radius: 8px; padding: 8px; color: inherit; }
+  label { display: block; font-size: 12px; font-weight: 700; margin: 10px 0 4px; }
+  input { width: 100%; padding: 9px 10px; border: 1px solid #c9c1ad; border-radius: 6px; font: inherit; background: #fff; }
+  .acao { margin-top: 12px; background: #1c2a22; color: #fff; border: 0; border-radius: 6px; padding: 10px 14px; font-weight: 700; }
+  .nota { font-size: 12px; color: #5b5b5b; }
+
+  @media (max-width: 760px) {
+    .hoje .kpi:nth-child(n+2) { display: none; }
+    .marca, .status small { display: none; }
+    .topo { gap: 8px; }
+    .parar { padding: 9px 10px; font-size: 13px; }
+    .demo { white-space: normal; text-align: center; width: calc(100% - 32px); }
+    .base button { min-width: 0; flex: 1; padding: 4px; }
+    .janela { top: auto; bottom: 72px; right: 8px; width: calc(100% - 16px); max-height: 62%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .status strong::before { animation: none; } }
+</style>
+</head>
+<body>
+<div class="topo">
+  <div class="marca">ESCRITÓRIO <b>GHR</b></div>
+  <div class="status"><strong id="status">OPERANDO</strong><small id="substatus">carregando equipe…</small></div>
+  <div class="hoje">
+    <div class="kpi"><span>Leads hoje</span><b id="kLeads">0</b></div>
+    <div class="kpi"><span>Atendimentos</span><b id="kAtend">0</b></div>
+    <div class="kpi"><span>Tarefas</span><b id="kTarefas">0</b></div>
+  </div>
+  <button class="parar" id="parar">■ PARAR TUDO</button>
+</div>
+<div class="demo" id="selodemo">MODO DEMONSTRAÇÃO — conecte em “Conectar” para ver dados reais</div>
+
+<canvas id="tela" aria-label="Escritório isométrico com os agentes trabalhando"></canvas>
+
+<nav class="base">
+  <button data-j="equipe"><i>👥</i>Equipe</button>
+  <button data-j="hoje"><i>📋</i>Hoje</button>
+  <button id="reuniao"><i>🗣️</i>Reunião</button>
+  <button data-j="conectar"><i>🔌</i>Conectar</button>
+  <button data-j="mais"><i>☰</i>Mais</button>
+</nav>
+
+<section class="janela" id="janela"><header><h2 id="jTitulo"></h2><button id="fechar" aria-label="Fechar">×</button></header><div class="corpo" id="jCorpo"></div></section>
+
+<script>
+"use strict";
+// ============================================================================
+// EQUIPE — 12 agentes. "ativo" = roda sozinho no servidor (Netlify) 24h;
+// "rotina" = tarefa agendada do Claude com conectores; "local" = roda no notebook.
+// ============================================================================
+const AGENTES = [
+  { id: "lia", nome: "Lia", cargo: "Recepção WhatsApp 24h", sala: "atendimento", cor: "#2ecc71", tipo: "ativo", quando: "24h, responde em segundos",
+    missao: "Atende todo cliente que chama no WhatsApp Business, tira dúvidas com as regras da GHR, coleta nome/produto/valor/cidade e passa para o Gustavo na hora certa.",
+    ferramentas: ["WhatsApp Cloud API (Meta)", "Claude", "Memória de conversas"],
+    limites: ["Nunca promete aprovação nem contemplação", "Não inventa valores", "Não pede documento nem senha", "Para quando você manda PARAR TUDO"],
+    demo: ["Respondeu dúvida sobre sorteio", "Coletou dados: carro R$ 120 mil", "Passou lead quente para o Gustavo", "Explicou a regra dos 50%", "Atendeu cliente às 02:14"] },
+  { id: "caio", nome: "Caio", cargo: "Captação do site", sala: "atendimento", cor: "#27ae60", tipo: "ativo", quando: "a cada envio de formulário",
+    missao: "Pega cada formulário do site no segundo em que chega, manda boas-vindas no WhatsApp do lead (com consentimento LGPD) e avisa você.",
+    ferramentas: ["Netlify Forms", "WhatsApp (modelo aprovado)"], limites: ["Só contata quem marcou o consentimento", "Ignora robôs (honeypot)"],
+    demo: ["Novo lead: transportadora", "Mandou boas-vindas no WhatsApp", "Novo lead: parceiro vendedor"] },
+  { id: "duda", nome: "Duda", cargo: "Qualificação de leads", sala: "atendimento", cor: "#16a085", tipo: "ativo", quando: "junto com o Caio",
+    missao: "Dá nota de 0 a 100 a cada lead, separa spam, define temperatura (frio/morno/quente) e sugere o próximo passo com prazo.",
+    ferramentas: ["Claude (saída estruturada)"], limites: ["Não inventa dados do lead"],
+    demo: ["Nota 86 — quente: 3 caminhões", "Marcou spam", "Nota 54 — morno: moto"] },
+  { id: "max", nome: "Max", cargo: "Vendas & follow-up", sala: "comercial", cor: "#e67e22", tipo: "rotina", quando: "seg–sáb 09:10 e 16:40",
+    missao: "Lista leads sem resposta há 2+ dias, escreve a mensagem de retomada de cada um e prepara rascunho de proposta para você revisar.",
+    ferramentas: ["Gmail (rascunhos)", "Lista de leads"], limites: ["Só deixa rascunho — quem envia é você"],
+    demo: ["5 leads para retomar hoje", "Rascunho de proposta: frota agro", "Lembrete: cliente pediu retorno"] },
+  { id: "rafa", nome: "Rafa", cargo: "Monetização & parcerias", sala: "comercial", cor: "#d35400", tipo: "rotina", quando: "segunda 08:20",
+    missao: "Cuida das fontes de renda extra que funcionam 24h: programa de parceiros vendedores, indicações de clientes, e mede custo por lead dos anúncios.",
+    ferramentas: ["Gmail", "Planilha de parceiros", "GA4 / Meta Pixel (relatórios)"], limites: ["Nada de promessa de ganho fácil", "Não mexe em dinheiro"],
+    demo: ["Relatório semanal de leads por canal", "Convite para 3 parceiros", "Campanha de indicação: rascunho"] },
+  { id: "teo", nome: "Téo", cargo: "Conteúdo & postagem", sala: "marketing", cor: "#e84393", tipo: "rotina", quando: "seg, qua, sex 10:20",
+    missao: "Cria e agenda posts e carrosséis do Instagram sobre Compra Programada (educação, provas, bastidores), no tom da GHR.",
+    ferramentas: ["Posttar (Instagram)", "Gerador de Posts GHR"], limites: ["Posts ficam agendados para sua aprovação", "Mesmas regras de promessa do site"],
+    demo: ["Carrossel: consórcio x financiamento", "Agendou post de quarta", "Reels: regra dos 50%"] },
+  { id: "nina", nome: "Nina", cargo: "Engajamento", sala: "marketing", cor: "#fd79a8", tipo: "rotina", quando: "todo dia 12:40 e 19:10",
+    missao: "Lê comentários e mensagens das redes, sugere respostas, puxa quem perguntou preço para o WhatsApp (onde a Lia atende).",
+    ferramentas: ["Posttar (relatórios)", "Instagram"], limites: ["Responde só dúvidas comuns; reclamação vai para você"],
+    demo: ["12 comentários respondidos", "3 pessoas levadas ao WhatsApp", "Relatório de alcance"] },
+  { id: "bia", nome: "Bia", cargo: "E-mails", sala: "diretoria", cor: "#4db8ff", tipo: "rotina", quando: "3x ao dia",
+    missao: "Faz a triagem da caixa do Gmail: separa o urgente, etiqueta, arquiva propaganda e deixa rascunhos de resposta prontos.",
+    ferramentas: ["Gmail"], limites: ["Não envia nem apaga nada sozinha", "Só rascunhos e etiquetas"],
+    demo: ["Triagem: 3 urgentes", "Rascunho para administradora", "Etiquetou 14 e-mails"] },
+  { id: "sol", nome: "Sol", cargo: "Agenda & compromissos", sala: "diretoria", cor: "#74b9ff", tipo: "rotina", quando: "todo dia 07:10",
+    missao: "Organiza sua agenda: confirma reuniões, bloqueia horário de prospecção, avisa conflitos e lembra prazos de clientes.",
+    ferramentas: ["Google Agenda", "Gmail"], limites: ["Não aceita nem cancela reunião sem você"],
+    demo: ["Agenda de hoje: 4 compromissos", "Conflito às 15h", "Bloqueou 1h de prospecção"] },
+  { id: "gus", nome: "Gus", cargo: "Secretário do dia a dia", sala: "diretoria", cor: "#a29bfe", tipo: "rotina", quando: "07:20 e 18:20",
+    missao: "Manda o briefing da manhã (agenda + leads + e-mails + o que o site fez à noite) e o fechamento do dia com as 3 prioridades de amanhã.",
+    ferramentas: ["Gmail", "Google Agenda", "Painel do escritório"], limites: ["Resumo curto, sem enrolação"],
+    demo: ["Briefing da manhã enviado", "Fechamento do dia pronto", "3 prioridades de amanhã"] },
+  { id: "vigia", nome: "Vigia", cargo: "TI — monitor do site", sala: "ti", cor: "#00cec9", tipo: "ativo", quando: "de hora em hora",
+    missao: "Confere o site de hora em hora (páginas no ar, botão de WhatsApp, formulário de empresas, lentidão) e só te chama quando algo quebra.",
+    ferramentas: ["Função agendada do Netlify"], limites: ["Só lê o site, não altera nada"],
+    demo: ["Site ok — 6 páginas", "Tempo de resposta 410 ms", "Formulário ok"] },
+  { id: "zeca", nome: "Zeca", cargo: "TI — notebook & dados", sala: "ti", cor: "#81ecec", tipo: "local", quando: "todo dia 12:30 no notebook",
+    missao: "No seu notebook Windows: confere antivírus e firewall, roda verificação rápida, vê espaço em disco e atualizações, e faz backup das pastas importantes.",
+    ferramentas: ["PowerShell", "Windows Defender", "Robocopy"], limites: ["Não apaga arquivos", "Backup só copia (nunca espelha/apaga)"],
+    demo: ["Defender ok, verificação rápida limpa", "Backup: 1.248 arquivos", "Disco C: 38% livre"] },
+];
+
+// ============================================================================
+// PLANTA DO ESCRITÓRIO (grade isométrica 24 x 14)
+// ============================================================================
+const SALAS = {
+  atendimento: { x: 0, y: 0, w: 8, h: 7, piso: ["#20352a", "#1c3025"], nome: "ATENDIMENTO & CAPTAÇÃO" },
+  comercial:   { x: 8, y: 0, w: 8, h: 7, piso: ["#3a2a1c", "#34261a"], nome: "COMERCIAL" },
+  marketing:   { x: 16, y: 0, w: 8, h: 7, piso: ["#3a2032", "#341d2d"], nome: "MARKETING" },
+  diretoria:   { x: 0, y: 7, w: 9, h: 7, piso: ["#232a40", "#20263a"], nome: "DIA A DIA" },
+  ti:          { x: 9, y: 7, w: 8, h: 7, piso: ["#18323a", "#162d34"], nome: "TI & SEGURANÇA" },
+  reuniao:     { x: 17, y: 7, w: 7, h: 7, piso: ["#2d2d2d", "#292929"], nome: "REUNIÃO" },
+};
+const GW = 24, GH = 14;
+// mesa de cada agente (posição da cadeira) — distribuídas pelas salas
+const MESAS = {};
+{
+  const porSala = {};
+  for (const a of AGENTES) (porSala[a.sala] ||= []).push(a);
+  for (const [s, lista] of Object.entries(porSala)) {
+    const r = SALAS[s];
+    lista.forEach((a, i) => { MESAS[a.id] = { x: r.x + 1.6 + i * 2.4, y: r.y + 3.6 }; });
+  }
+}
+const MESA_REUNIAO = { x: SALAS.reuniao.x + 3.5, y: SALAS.reuniao.y + 3.5 };
+const PLANTAS = [[0.6, 6.3], [15.5, 0.6], [23.4, 6.4], [8.6, 13.4], [16.6, 13.4], [7.5, 0.6]];
+
+// ============================================================================
+// ESTADO
+// ============================================================================
+const estado = {
+  pausado: false, demo: true, reuniao: false, feed: [], kpi: { leads: 0, atend: 0, tarefas: 0 },
+  conexao: lerConexao(), ultimoReal: null,
+};
+const bonecos = AGENTES.map((a) => ({
+  a, x: MESAS[a.id].x, y: MESAS[a.id].y, alvo: null, fala: null, falaAte: 0, fase: Math.random() * 6,
+}));
+
+function lerConexao() {
+  try { return JSON.parse(localStorage.getItem("ghr-painel") || "null"); } catch { return null; }
+}
+function salvarConexao(c) {
+  try { c ? localStorage.setItem("ghr-painel", JSON.stringify(c)) : localStorage.removeItem("ghr-painel"); } catch {}
+}
+
+// ============================================================================
+// DESENHO ISOMÉTRICO
+// ============================================================================
+const tela = document.getElementById("tela");
+const ctx = tela.getContext("2d");
+let TW = 48, TH = 24, OX = 0, OY = 0, DPR = 1;
+
+function ajustar() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const w = tela.clientWidth, h = tela.clientHeight;
+  tela.width = w * DPR; tela.height = h * DPR;
+  // losango ocupa (GW+GH)*TW/2 de largura; a altura soma o piso e as paredes (3.2 ladrilhos)
+  const PAREDE = 3.2;
+  TW = Math.max(10, Math.floor(Math.min(2 * (w - 24) / (GW + GH), 2 * (h - 40) / ((GW + GH) / 2 + PAREDE + 1))));
+  TH = TW / 2;
+  OX = w / 2 - ((GW - GH) * TW) / 4;
+  OY = (h - ((GW + GH) / 2 + PAREDE) * TH) / 2 + PAREDE * TH;
+}
+const iso = (gx, gy, z = 0) => [OX + (gx - gy) * TW / 2, OY + (gx + gy) * TH / 2 - z];
+
+function losango(gx, gy, w, h, cor, z = 0) {
+  const [ax, ay] = iso(gx, gy, z), [bx, by] = iso(gx + w, gy, z), [cx, cy] = iso(gx + w, gy + h, z), [dx, dy] = iso(gx, gy + h, z);
+  ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(cx, cy); ctx.lineTo(dx, dy); ctx.closePath();
+  ctx.fillStyle = cor; ctx.fill();
+}
+function caixa(gx, gy, w, h, alt, topo, esq, dir) {
+  const z = alt * TH;
+  // lado esquerdo (frente-esquerda)
+  let [x1, y1] = iso(gx, gy + h), [x2, y2] = iso(gx + w, gy + h);
+  ctx.fillStyle = esq; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x2, y2 - z); ctx.lineTo(x1, y1 - z); ctx.fill();
+  // lado direito
+  [x1, y1] = iso(gx + w, gy + h); [x2, y2] = iso(gx + w, gy);
+  ctx.fillStyle = dir; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x2, y2 - z); ctx.lineTo(x1, y1 - z); ctx.fill();
+  losango(gx, gy, w, h, topo, z);
+}
+
+function desenharPiso() {
+  for (const s of Object.values(SALAS)) {
+    for (let i = 0; i < s.w; i++) for (let j = 0; j < s.h; j++)
+      losango(s.x + i, s.y + j, 1, 1, s.piso[(i + j) % 2]);
+  }
+  // linhas divisórias neon entre salas
+  ctx.strokeStyle = "#3dff8f55"; ctx.lineWidth = 2;
+  for (const s of Object.values(SALAS)) {
+    const p = [iso(s.x, s.y), iso(s.x + s.w, s.y), iso(s.x + s.w, s.y + s.h), iso(s.x, s.y + s.h)];
+    ctx.beginPath(); ctx.moveTo(...p[0]); p.slice(1).forEach((q) => ctx.lineTo(...q)); ctx.closePath(); ctx.stroke();
+  }
+}
+
+function desenharParedes() {
+  const alt = 3.2 * TH;
+  // parede do fundo-esquerda (ao longo de y=0) e fundo-direita (x=0)
+  const [a1, b1] = iso(0, 0), [a2, b2] = iso(GW, 0), [a3, b3] = iso(0, GH);
+  ctx.fillStyle = "#1a2620"; ctx.beginPath(); ctx.moveTo(a1, b1); ctx.lineTo(a2, b2); ctx.lineTo(a2, b2 - alt); ctx.lineTo(a1, b1 - alt); ctx.fill();
+  ctx.fillStyle = "#141e19"; ctx.beginPath(); ctx.moveTo(a1, b1); ctx.lineTo(a3, b3); ctx.lineTo(a3, b3 - alt); ctx.lineTo(a1, b1 - alt); ctx.fill();
+  // janelas com a cidade à noite na parede do fundo
+  for (let gx = 1; gx < GW - 1; gx += 3) {
+    const [p1x, p1y] = iso(gx, 0), [p2x, p2y] = iso(gx + 2, 0);
+    const top = alt * 0.85, base = alt * 0.3;
+    ctx.fillStyle = "#0a1a2a"; ctx.beginPath();
+    ctx.moveTo(p1x, p1y - base); ctx.lineTo(p2x, p2y - base); ctx.lineTo(p2x, p2y - top); ctx.lineTo(p1x, p1y - top); ctx.fill();
+    for (let k = 0; k < 6; k++) {
+      const t = ((gx * 7 + k * 13) % 10) / 10, u = ((gx * 3 + k * 5) % 10) / 10;
+      ctx.fillStyle = (k + gx) % 3 ? "#ffd23d99" : "#4db8ff88";
+      const px = p1x + (p2x - p1x) * t, py = p1y + (p2y - p1y) * t - base - (top - base) * (0.15 + u * 0.7);
+      ctx.fillRect(px, py, 2, 2);
+    }
+  }
+  // telão de indicadores (como no vídeo) na parede da esquerda
+  const [t1x, t1y] = iso(0, 2), [t2x, t2y] = iso(0, 6);
+  const tt = alt * 0.85, tb = alt * 0.35;
+  ctx.fillStyle = "#06120c"; ctx.beginPath();
+  ctx.moveTo(t1x, t1y - tb); ctx.lineTo(t2x, t2y - tb); ctx.lineTo(t2x, t2y - tt); ctx.lineTo(t1x, t1y - tt); ctx.fill();
+  ctx.strokeStyle = "#3dff8f"; ctx.lineWidth = 1.5; ctx.beginPath();
+  for (let i = 0; i <= 20; i++) {
+    const t = i / 20, v = 0.5 + 0.35 * Math.sin(i * 0.9 + performance.now() / 900) * (estado.pausado ? 0 : 1);
+    const x = t1x + (t2x - t1x) * t, y = t1y + (t2y - t1y) * t - tb - (tt - tb) * v;
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  }
+  ctx.stroke();
+}
+
+function desenharMesa(m, brilho) {
+  // mesa à frente da cadeira (lado "fundo"), monitor em cima
+  caixa(m.x - 0.45, m.y - 1.0, 0.9, 0.5, 0.75, "#2a2a2a", "#1c1c1c", "#151515");
+  const [mx, my] = iso(m.x, m.y - 0.8, 0.75 * TH);
+  ctx.fillStyle = "#0d0d0d"; ctx.fillRect(mx - TW * 0.22, my - TH * 0.95, TW * 0.44, TH * 0.6);
+  ctx.fillStyle = brilho; ctx.globalAlpha = estado.pausado ? 0.25 : 0.9;
+  ctx.fillRect(mx - TW * 0.19, my - TH * 0.9, TW * 0.38, TH * 0.5);
+  ctx.globalAlpha = 1;
+  // cadeira
+  caixa(m.x - 0.2, m.y + 0.05, 0.4, 0.35, 0.45, "#111", "#0a0a0a", "#080808");
+}
+
+function desenharPlanta(gx, gy) {
+  caixa(gx - 0.2, gy - 0.2, 0.4, 0.4, 0.5, "#6b4a2b", "#4b331d", "#3b2816");
+  const [x, y] = iso(gx, gy, 0.5 * TH);
+  ctx.fillStyle = "#2ecc71";
+  for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.ellipse(x + (k - 2) * TW * 0.06, y - TH * (0.5 + (k % 2) * 0.3), TW * 0.12, TH * 0.35, (k - 2) * 0.4, 0, Math.PI * 2); ctx.fill(); }
+}
+
+function desenharBoneco(b, t) {
+  const andando = !!b.alvo;
+  const bob = estado.pausado ? 0 : Math.sin(t / (andando ? 90 : 400) + b.fase) * (andando ? 2 : 1);
+  const [x, y] = iso(b.x, b.y);
+  const s = TW / 48; // escala do sprite
+  // sombra
+  ctx.fillStyle = "#0007"; ctx.beginPath(); ctx.ellipse(x, y, 9 * s, 4 * s, 0, 0, Math.PI * 2); ctx.fill();
+  const base = y - bob;
+  const px = (dx, dy, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x + dx * s), Math.round(base + dy * s), Math.ceil(w * s), Math.ceil(h * s)); };
+  const perna = andando && !estado.pausado ? Math.sin(t / 80 + b.fase) * 2 : 0;
+  px(-5, -10 + perna, 4, 10, "#222"); px(1, -10 - perna, 4, 10, "#222");          // pernas
+  px(-7, -26, 14, 17, estado.pausado ? "#666" : b.a.cor);                          // corpo
+  px(-9, -24, 3, 11, estado.pausado ? "#555" : b.a.cor); px(6, -24, 3, 11, estado.pausado ? "#555" : b.a.cor); // braços
+  px(-6, -38, 12, 12, "#f1c27d");                                                   // cabeça
+  px(-6, -40, 12, 4, "#3b2a1e");                                                    // cabelo
+  px(-3, -33, 2, 2, "#111"); px(2, -33, 2, 2, "#111");                              // olhos
+  // nome
+  ctx.font = `700 ${Math.max(9, 10 * s)}px ${getComputedStyle(document.body).fontFamily}`;
+  ctx.textAlign = "center";
+  const nome = b.a.nome;
+  const wN = ctx.measureText(nome).width + 8;
+  ctx.fillStyle = "#000a"; ctx.fillRect(x - wN / 2, base - 56 * s, wN, 13 * s);
+  ctx.fillStyle = b.a.tipo === "ativo" ? "#3dff8f" : b.a.tipo === "rotina" ? "#9cc8ff" : "#ffd23d";
+  ctx.fillText(nome, x, base - 46 * s);
+  b.tela = { x, y: base - 20 * s, r: 22 * s };
+  // balão de fala
+  if (b.fala && t < b.falaAte) {
+    ctx.font = `600 ${Math.max(10, 11 * s)}px ${getComputedStyle(document.body).fontFamily}`;
+    const txt = b.fala.length > 34 ? b.fala.slice(0, 33) + "…" : b.fala;
+    const w = ctx.measureText(txt).width + 14, h = 20 * s + 4, bx = x - w / 2, by = base - 84 * s;
+    ctx.fillStyle = "#fffdf5"; ctx.strokeStyle = b.a.cor; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(bx, by, w, h, 5); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - 4, by + h); ctx.lineTo(x, by + h + 6); ctx.lineTo(x + 4, by + h); ctx.fill();
+    ctx.fillStyle = "#1c1c1c"; ctx.fillText(txt, x, by + h / 2 + 4);
+  }
+}
+
+function quadro(t) {
+  const w = tela.width / DPR, h = tela.height / DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = "#0b100e"; ctx.fillRect(0, 0, w, h);
+  desenharParedes();
+  desenharPiso();
+  // nomes das salas
+  ctx.textAlign = "center"; ctx.font = `800 ${Math.max(9, TW / 4.5)}px ${getComputedStyle(document.body).fontFamily}`;
+  for (const s of Object.values(SALAS)) {
+    const [x, y] = iso(s.x + s.w / 2, s.y + 1.2);
+    ctx.fillStyle = "#ffffff30"; ctx.fillText(s.nome, x, y);
+  }
+  // mesa de reunião
+  caixa(MESA_REUNIAO.x - 1.5, MESA_REUNIAO.y - 1, 3, 2, 0.6, "#5a3d26", "#3e2a1a", "#2f1f13");
+
+  // objetos ordenados por profundidade
+  const objs = [];
+  for (const a of AGENTES) objs.push({ p: MESAS[a.id].x + MESAS[a.id].y - 0.9, f: () => desenharMesa(MESAS[a.id], a.cor) });
+  for (const [x, y] of PLANTAS) objs.push({ p: x + y, f: () => desenharPlanta(x, y) });
+  for (const b of bonecos) objs.push({ p: b.x + b.y, f: () => desenharBoneco(b, t) });
+  objs.sort((m, n) => m.p - n.p).forEach((o) => o.f());
+
+  if (estado.pausado) { ctx.fillStyle = "#0008"; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#ffd23d"; ctx.textAlign = "center"; ctx.font = `800 ${Math.max(16, TW / 2)}px ${getComputedStyle(document.body).fontFamily}`;
+    ctx.fillText("⏸ ESCRITÓRIO PAUSADO", w / 2, h / 2); }
+}
+
+// ============================================================================
+// MOVIMENTO
+// ============================================================================
+function mover(dt) {
+  if (estado.pausado) return;
+  for (const b of bonecos) {
+    if (!b.alvo) continue;
+    const dx = b.alvo.x - b.x, dy = b.alvo.y - b.y, d = Math.hypot(dx, dy), v = dt * 0.0025;
+    // anda em "L" (primeiro x, depois y) para parecer de jogo isométrico
+    if (d < v) { b.x = b.alvo.x; b.y = b.alvo.y; const fim = b.alvo.fim; b.alvo = null; fim && fim(); continue; }
+    if (Math.abs(dx) > 0.02) b.x += Math.sign(dx) * Math.min(v, Math.abs(dx));
+    else b.y += Math.sign(dy) * Math.min(v, Math.abs(dy));
+  }
+}
+function falar(b, texto, ms = 4500) { b.fala = texto; b.falaAte = performance.now() + ms; }
+const voltarMesa = (b) => { b.alvo = { x: MESAS[b.a.id].x, y: MESAS[b.a.id].y }; };
+
+// ============================================================================
+// ATIVIDADE (demonstração ou dados reais do servidor)
+// ============================================================================
+function hora(d = new Date()) { return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); }
+
+function evento(agenteId, texto, quando = new Date()) {
+  const b = bonecos.find((x) => x.a.id === agenteId);
+  if (!b) return;
+  estado.feed.unshift({ a: b.a, texto, hora: hora(quando) });
+  estado.feed = estado.feed.slice(0, 80);
+  falar(b, texto);
+  if (/lead/i.test(texto) && /novo|nota/i.test(texto)) estado.kpi.leads += /novo/i.test(texto) ? 1 : 0;
+  if (agenteId === "lia") estado.kpi.atend++;
+  estado.kpi.tarefas++;
+  atualizarTopo();
+  if (janelaAtual === "hoje") abrir("hoje");
+}
+
+// Repasses entre agentes (como no vídeo, eles se levantam e vão até o colega)
+const REPASSES = [["caio", "duda", "Lead novo pra você!"], ["duda", "max", "Lead quente, nota 86"], ["nina", "lia", "Mandei 2 pro WhatsApp"], ["vigia", "zeca", "Tudo ok no site"], ["sol", "gus", "Agenda fechada"], ["bia", "gus", "3 e-mails urgentes"]];
+
+function tickDemo() {
+  if (!estado.demo || estado.pausado || estado.reuniao) return;
+  if (Math.random() < 0.25) {
+    const [de, para, txt] = REPASSES[Math.floor(Math.random() * REPASSES.length)];
+    const b = bonecos.find((x) => x.a.id === de), alvo = MESAS[para];
+    if (b && !b.alvo) {
+      b.alvo = { x: alvo.x + 0.8, y: alvo.y + 0.6, fim: () => { falar(b, txt, 2500); setTimeout(() => voltarMesa(b), 2600); } };
+    }
+    return;
+  }
+  const b = bonecos[Math.floor(Math.random() * bonecos.length)];
+  evento(b.a.id, b.a.demo[Math.floor(Math.random() * b.a.demo.length)]);
+}
+
+const NOME_PARA_ID = Object.fromEntries(AGENTES.map((a) => [a.nome.toLowerCase(), a.id]));
+async function buscarReal() {
+  const c = estado.conexao;
+  if (!c?.url || !c?.token) return;
+  try {
+    const r = await fetch(c.url, { headers: { Authorization: "Bearer " + c.token } });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    if (estado.demo) { estado.demo = false; estado.feed = []; estado.kpi = { leads: 0, atend: 0, tarefas: 0 }; }
+    document.getElementById("selodemo").style.display = "none";
+    estado.pausado = !!d.pausado; document.body.classList.toggle("pausado", estado.pausado);
+    estado.kpi = { leads: d.hoje.leadsSite, atend: d.hoje.atendimentosWhatsApp, tarefas: d.atividade.length };
+    const novos = d.atividade.filter((x) => !estado.ultimoReal || x.hora > estado.ultimoReal).reverse();
+    for (const x of novos) {
+      const id = NOME_PARA_ID[(x.agente || "").toLowerCase()];
+      if (id) { const tx = x.acao + (x.detalhe ? " — " + x.detalhe : ""); estado.feed.unshift({ a: AGENTES.find((a) => a.id === id), texto: tx, hora: hora(new Date(x.hora)) }); falar(bonecos.find((b) => b.a.id === id), x.acao); }
+    }
+    if (d.atividade[0]) estado.ultimoReal = d.atividade[0].hora;
+    atualizarTopo();
+    if (janelaAtual === "hoje") abrir("hoje");
+  } catch (e) {
+    document.getElementById("selodemo").textContent = "Sem conexão com o servidor (" + e.message + ") — mostrando demonstração";
+    document.getElementById("selodemo").style.display = "";
+    estado.demo = true;
+  }
+}
+
+function atualizarTopo() {
+  const ativos = AGENTES.filter((a) => a.tipo === "ativo").length;
+  document.getElementById("status").textContent = estado.pausado ? "PAUSADO" : "OPERANDO";
+  document.getElementById("substatus").textContent = estado.pausado
+    ? "nenhum agente responde até você religar"
+    : `${AGENTES.length} na equipe · ${ativos} no ar 24h · ${AGENTES.length - ativos} em rotina agendada`;
+  document.getElementById("kLeads").textContent = estado.kpi.leads;
+  document.getElementById("kAtend").textContent = estado.kpi.atend;
+  document.getElementById("kTarefas").textContent = estado.kpi.tarefas;
+  document.getElementById("parar").textContent = estado.pausado ? "▶ RELIGAR" : "■ PARAR TUDO";
+}
+
+// ============================================================================
+// JANELAS
+// ============================================================================
+let janelaAtual = null;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const TIPO = { ativo: ["ativo", "NO AR 24h"], rotina: ["rotina", "ROTINA AGENDADA"], local: ["local", "NO NOTEBOOK"] };
+const av = (a) => `<span class="av" style="background:${a.cor}">${a.nome[0]}</span>`;
+
+function abrir(qual, extra) {
+  janelaAtual = qual;
+  const j = document.getElementById("janela"), t = document.getElementById("jTitulo"), c = document.getElementById("jCorpo");
+  document.querySelectorAll(".base button").forEach((b) => b.classList.toggle("ativo", b.dataset.j === qual));
+  if (qual === "agente") {
+    const a = extra, [cls, rot] = TIPO[a.tipo];
+    const feed = estado.feed.filter((f) => f.a.id === a.id).slice(0, 8);
+    t.textContent = a.nome + " — " + a.cargo;
+    c.innerHTML = `<span class="selo ${cls}">${rot}</span> <span class="nota">${esc(a.quando)}</span>
+      <h3>Missão</h3><p style="margin:0">${esc(a.missao)}</p>
+      <h3>Ferramentas</h3><ul>${a.ferramentas.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <h3>Limites (o que nunca faz)</h3><ul>${a.limites.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <h3>Tarefas de hoje</h3>${feed.length ? `<ul class="feed">${feed.map(linha).join("")}</ul>` : '<p class="nota">Nada ainda hoje.</p>'}`;
+  } else if (qual === "equipe") {
+    t.textContent = "Equipe";
+    c.innerHTML = `<div class="equipe">${AGENTES.map((a) => `<button data-ag="${a.id}">${av(a)}<span><b>${a.nome}</b> · ${esc(a.cargo)}<br><small class="nota">${esc(a.quando)}</small></span><span class="selo ${TIPO[a.tipo][0]}">${TIPO[a.tipo][1]}</span></button>`).join("")}</div>`;
+  } else if (qual === "hoje") {
+    t.textContent = "Hoje";
+    c.innerHTML = `<p class="nota" style="margin-top:0">${estado.demo ? "Demonstração: ações simuladas para mostrar o fluxo." : "Ações reais registradas pelos agentes no servidor."}</p>
+      ${estado.feed.length ? `<ul class="feed">${estado.feed.slice(0, 40).map(linha).join("")}</ul>` : '<p class="nota">Nenhuma ação ainda.</p>'}`;
+  } else if (qual === "conectar") {
+    const cx = estado.conexao || {};
+    t.textContent = "Conectar ao servidor";
+    c.innerHTML = `<p style="margin-top:0">Liga o painel aos agentes reais (funções do Netlify). O token é o valor de <code>PAINEL_TOKEN</code> e fica salvo só neste navegador.</p>
+      <label for="cUrl">Endereço do painel</label><input id="cUrl" value="${esc(cx.url || "https://ghrcompraprogramada.com/api/painel")}">
+      <label for="cTok">Token</label><input id="cTok" type="password" value="${esc(cx.token || "")}" autocomplete="off">
+      <button class="acao" id="cSalvar">Conectar</button> <button class="acao" id="cSair" style="background:#8a1520">Desconectar</button>`;
+  } else if (qual === "mais") {
+    t.textContent = "Como funciona";
+    c.innerHTML = `<p style="margin-top:0"><span class="selo ativo">NO AR 24h</span> Lia, Caio, Duda e Vigia rodam sozinhos no servidor do site.</p>
+      <p><span class="selo rotina">ROTINA AGENDADA</span> Max, Rafa, Téo, Nina, Bia, Sol e Gus são tarefas agendadas do Claude, com Gmail, Agenda e Instagram conectados. Os textos de cada rotina estão na pasta <code>rotinas/</code>.</p>
+      <p><span class="selo local">NO NOTEBOOK</span> Zeca roda pelo Agendador de Tarefas do Windows (pasta <code>ti-notebook/</code>).</p>
+      <p><b>PARAR TUDO</b> pausa os agentes do servidor na hora. Pelo WhatsApp, mande <b>PARAR TUDO</b> ou <b>VOLTAR</b> do seu número.</p>
+      <p class="nota">Passo a passo completo no arquivo README.md desta pasta.</p>`;
+  }
+  j.classList.add("aberta");
+}
+const linha = (f) => `<li>${av(f.a)}<span class="t">${esc(f.texto)}<small>${esc(f.a.nome)} · ${esc(f.a.cargo)}</small></span><time>${f.hora}</time></li>`;
+function fechar() { janelaAtual = null; document.getElementById("janela").classList.remove("aberta"); document.querySelectorAll(".base button").forEach((b) => b.classList.remove("ativo")); }
+
+document.getElementById("fechar").onclick = fechar;
+document.querySelectorAll(".base button[data-j]").forEach((b) => (b.onclick = () => (janelaAtual === b.dataset.j ? fechar() : abrir(b.dataset.j))));
+document.getElementById("jCorpo").addEventListener("click", (e) => {
+  const ag = e.target.closest("[data-ag]");
+  if (ag) return abrir("agente", AGENTES.find((a) => a.id === ag.dataset.ag));
+  if (e.target.id === "cSalvar") {
+    estado.conexao = { url: document.getElementById("cUrl").value.trim(), token: document.getElementById("cTok").value.trim() };
+    salvarConexao(estado.conexao); estado.ultimoReal = null; buscarReal(); fechar();
+  }
+  if (e.target.id === "cSair") { estado.conexao = null; salvarConexao(null); estado.demo = true; document.getElementById("selodemo").style.display = ""; document.getElementById("selodemo").textContent = "MODO DEMONSTRAÇÃO — conecte em “Conectar” para ver dados reais"; fechar(); }
+});
+
+tela.addEventListener("click", (e) => {
+  const r = tela.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const b = bonecos.find((b) => b.tela && Math.hypot(b.tela.x - x, b.tela.y - y) < b.tela.r + 6);
+  if (b) abrir("agente", b.a);
+});
+
+document.getElementById("parar").onclick = async () => {
+  const pausar = !estado.pausado;
+  if (estado.conexao?.token && !estado.demo) {
+    try {
+      const r = await fetch(estado.conexao.url, { method: "POST", headers: { Authorization: "Bearer " + estado.conexao.token, "Content-Type": "application/json" }, body: JSON.stringify({ acao: pausar ? "pausar" : "religar" }) });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+    } catch (e) { alert("Não consegui avisar o servidor: " + e.message); return; }
+  }
+  estado.pausado = pausar; document.body.classList.toggle("pausado", pausar); atualizarTopo();
+};
+
+document.getElementById("reuniao").onclick = () => {
+  if (estado.pausado || estado.reuniao) return;
+  estado.reuniao = true;
+  const lugares = bonecos.map((_, i) => {
+    const ang = (i / bonecos.length) * Math.PI * 2;
+    return { x: MESA_REUNIAO.x + Math.cos(ang) * 2.3, y: MESA_REUNIAO.y + Math.sin(ang) * 1.7 };
+  });
+  let chegaram = 0;
+  bonecos.forEach((b, i) => { b.alvo = { ...lugares[i], fim: () => { if (++chegaram === bonecos.length) rodada(); } }; });
+  function rodada() {
+    const falas = [["gus", `Resumo: ${estado.kpi.leads} leads, ${estado.kpi.atend} atendimentos`], ["lia", "WhatsApp em dia"], ["duda", "Leads quentes vão pro Max"], ["teo", "Posts da semana agendados"], ["vigia", "Site no ar"], ["zeca", "Backup em dia"]];
+    falas.forEach(([id, tx], k) => setTimeout(() => falar(bonecos.find((b) => b.a.id === id), tx, 2600), k * 1500));
+    setTimeout(() => { bonecos.forEach(voltarMesa); estado.reuniao = false; }, falas.length * 1500 + 1500);
+  }
+};
+
+// ============================================================================
+// LAÇO PRINCIPAL
+// ============================================================================
+let anterior = performance.now();
+function laco(t) { mover(Math.min(50, t - anterior)); anterior = t; quadro(t); requestAnimationFrame(laco); }
+window.addEventListener("resize", ajustar);
+ajustar(); atualizarTopo(); requestAnimationFrame(laco);
+setInterval(tickDemo, 3200);
+if (estado.conexao) { buscarReal(); }
+setInterval(buscarReal, 30000);
+</script>
+</body>
+</html>
