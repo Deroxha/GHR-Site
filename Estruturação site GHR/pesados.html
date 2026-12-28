@@ -418,6 +418,10 @@ footer {
   nav { padding: 4px 16px 12px; }
 }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="/assets/ghr.css">
 
 <!-- Meta Pixel Code -->
 <script>
@@ -500,7 +504,7 @@ src="https://www.facebook.com/tr?id=1429148099177272&ev=PageView&noscript=1"
   </div>
   <div class="stat">
     <div class="stat-num">0</div>
-    <div class="stat-label">sorteios — nunca existiu</div>
+    <div class="stat-label">sorteios: a data fica no contrato</div>
   </div>
 </div>
 
@@ -657,6 +661,10 @@ src="https://www.facebook.com/tr?id=1429148099177272&ev=PageView&noscript=1"
       <div class="result">
         <div class="result-tag">// Resultado estimado</div>
         <div class="result-row">
+          <span class="result-label">Crédito do plano</span>
+          <span class="result-value" id="outCredito">—</span>
+        </div>
+        <div class="result-row">
           <span class="result-label" id="labelInicial">Parcela inicial</span>
           <span class="result-value" id="outInicial">—</span>
         </div>
@@ -669,7 +677,7 @@ src="https://www.facebook.com/tr?id=1429148099177272&ev=PageView&noscript=1"
           <span class="result-value" id="outPrazo">120 meses</span>
         </div>
         <div class="result-row">
-          <span class="result-label">Total investido</span>
+          <span class="result-label">Total do plano</span>
           <span class="result-value" id="outTotal">—</span>
         </div>
       </div>
@@ -791,15 +799,19 @@ function acharLinha(tabela, valor) {
 function calcular() {
   const credito = +document.getElementById('credito').value || 300000;
   const tipo = document.getElementById('plano').value;
-  let parcelaInicial, parcelaPrincipal, totalPago, labelIni, labelPrin;
+  let parcelaInicial, parcelaPrincipal, totalPago, labelIni, labelPrin, creditoPlano;
 
   if (tipo === "CONV") {
     const [cred, v1, v2] = acharLinha(TABELA_PESADOS_CONV, credito);
+    document.getElementById('outCredito').textContent = fmt(cred);
+    creditoPlano = cred;
     parcelaInicial = v1; parcelaPrincipal = v2;
     labelIni = "1ª parcela"; labelPrin = "2ª a 120ª parcela";
     totalPago = parcelaInicial + (parcelaPrincipal * 119);
   } else {
     const [cred, v1, v2] = acharLinha(TABELA_PESADOS_FLEX, credito);
+    document.getElementById('outCredito').textContent = fmt(cred);
+    creditoPlano = cred;
     parcelaInicial = v1; parcelaPrincipal = v2;
     labelIni = "1º a 12º parcela"; labelPrin = "13º a 120º parcela";
     totalPago = (parcelaInicial * 12) + (parcelaPrincipal * 108);
@@ -814,7 +826,7 @@ function calcular() {
   const msg = encodeURIComponent(
     `Olá! Simulei um veículo pesado no site da GHR e quero uma análise.\n\n` +
     `• Modalidade: Veículos Pesados\n` +
-    `• Crédito: ${fmt(credito)}\n` +
+    `• Crédito: ${fmt(creditoPlano)}\n` +
     `• Plano: ${tipo}\n` +
     `• Parcela inicial: ${fmt(parcelaInicial)}\n` +
     `• Parcela principal: ${fmt(parcelaPrincipal)}`
@@ -880,5 +892,6 @@ tabelaProdutos.then(t => {
 })();
 </script>
 
+<script src="/assets/ghr.js"></script>
 </body>
 </html>

@@ -120,7 +120,7 @@ nav a.nav-destaque::before {
   text-decoration: none; letter-spacing: 0.5px;
   transition: all 0.15s; display: inline-block;
 }
-.btn-primary { background: var(--verde); color: var(--preto); }
+.btn-primary { background: var(--verde); color: var(--preto); border: 2px solid var(--verde); }
 .btn-primary:hover { background: #2AB857; }
 .btn-secondary {
   background: transparent; color: var(--escuro);
@@ -144,6 +144,29 @@ nav a.nav-destaque::before {
   position: absolute; inset: 0;
   width: 100%; height: 100%; object-fit: cover;
 }
+
+/* OFERTA POR PRODUTO */
+.oferta-abas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.oferta-aba {
+  padding: 11px 4px; min-height: 44px; font-size: 14px; font-weight: 700;
+  background: var(--branco); color: var(--escuro); border: 1px solid var(--borda); cursor: pointer;
+}
+.oferta-aba:hover { border-color: var(--verde); }
+.oferta-aba[aria-pressed="true"] { background: var(--escuro); border-color: var(--escuro); color: var(--branco); }
+.hero .hero-visual { aspect-ratio: 5/4; }
+.hero .hero-visual::after { display: none; }
+.oferta-card {
+  position: relative; z-index: 2; margin: -56px 24px 0;
+  background: var(--preto); color: var(--branco); padding: 22px 24px;
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 20px; align-items: center;
+}
+.hero .oferta-card p { color: #C0D0C8; font-size: 14px; margin: 0; max-width: none; }
+.hero .oferta-card .oferta-tag { font-weight: 700; color: var(--verde); }
+.oferta-tag, .oferta-valor { grid-column: 1 / -1; }
+.oferta-valor { white-space: nowrap; font-size: 34px; font-weight: 800; line-height: 1.2; letter-spacing: -1px; }
+.oferta-valor small { font-size: 16px; font-weight: 500; letter-spacing: 0; }
+.oferta-card .btn { padding: 14px 18px; cursor: pointer; }
+.hero .oferta-card .oferta-nota { grid-column: 1 / -1; font-size: 12px; color: #A0A8B0; margin-top: 8px; }
 
 /* STATS */
 .stats {
@@ -207,14 +230,26 @@ h2 span { color: var(--verde); }
   background: rgba(51, 204, 102, 0.06);
   font-size: 15px; color: #C0D0C8;
 }
-.funciona-grafico {
-  max-width: 600px; margin-top: 32px; padding: 24px;
-  border: 1px solid #2A3540; background: rgba(255,255,255,0.02);
-}
-.funciona-grafico-area { position: relative; width: 100%; aspect-ratio: 4 / 3; }
-.funciona-grafico-nota {
-  margin-top: 14px; font-size: 12px; line-height: 1.5; color: #7A8794;
-}
+
+/* COMPARATIVO */
+.comp-section { background: var(--branco); }
+.comp-tabela { width: 100%; border-collapse: collapse; font-size: 15px; }
+.comp-tabela th, .comp-tabela td { padding: 16px 18px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--borda); }
+.comp-tabela thead th { font-size: 16px; font-weight: 800; border-bottom: 2px solid var(--escuro); }
+.comp-tabela thead td { width: 19%; }
+.comp-tabela tbody th { width: 19%; font-size: 13px; font-weight: 700; color: #5A6B7A; }
+.comp-tabela td { width: 27%; color: #3F4D5C; }
+.comp-tabela .ghr { background: var(--menta); color: var(--escuro); font-weight: 500; }
+.comp-tabela thead .ghr { font-weight: 800; background: var(--verde-escuro); color: var(--branco); border-bottom-color: var(--verde-escuro); }
+.custo { margin-top: 56px; display: grid; grid-template-columns: 1fr 1.5fr; gap: 48px; align-items: center; }
+.custo h3 { font-size: 24px; font-weight: 800; line-height: 1.25; margin-bottom: 12px; }
+.custo-nota { font-size: 13px; color: #5A6B7A; }
+.custo-linha + .custo-linha { margin-top: 20px; }
+.custo-rotulo { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin-bottom: 6px; }
+.custo-rotulo strong { font-size: 18px; font-weight: 800; }
+.custo-barra { height: 26px; background: #EEF2F0; }
+.custo-barra span { display: block; height: 100%; width: 0; background: #98A2AE; transition: width 0.8s ease; }
+.custo-barra .ghr-barra { background: var(--verde); }
 
 /* CALCULADORA */
 .calc-section { background: var(--menta); }
@@ -384,6 +419,24 @@ h2 span { color: var(--verde); }
 .ghr-item h4 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
 .ghr-item p { font-size: 14px; color: #A0A8B0; }
 
+/* QUEM ATENDE */
+.quem { display: grid; grid-template-columns: 340px 1fr; gap: 56px; align-items: center; }
+.quem-foto { position: relative; }
+.quem-foto img { width: 100%; height: auto; }
+.quem-foto::before, .quem-foto::after { content: ''; position: absolute; width: 32px; height: 32px; border: 3px solid var(--verde); }
+.quem-foto::before { top: -10px; left: -10px; border-right: 0; border-bottom: 0; }
+.quem-foto::after { bottom: -10px; right: -10px; border-left: 0; border-top: 0; }
+.quem .ghr-grid { gap: 24px 40px; margin: 32px 0; }
+.quem .section-sub { margin-bottom: 0; }
+
+/* PASSOS */
+.passos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-bottom: 64px; list-style: none; counter-reset: passo; }
+.passos li { counter-increment: passo; border-top: 2px solid var(--verde); padding-top: 18px; }
+.passos li::before { content: counter(passo); display: block; font-size: 32px; font-weight: 800; line-height: 1; margin-bottom: 12px; }
+.passos h3 { font-size: 18px; font-weight: 800; margin-bottom: 6px; line-height: 1.3; }
+.passos p { font-size: 14px; color: #5A6B7A; }
+.docs-titulo { font-size: 24px; font-weight: 800; margin-bottom: 16px; }
+
 /* DOCS */
 .docs-list {
   border-top: 1px solid var(--borda);
@@ -495,7 +548,15 @@ footer {
 @media (max-width: 960px) {
   .hero { grid-template-columns: 1fr; gap: 40px; padding: 40px 20px 60px; }
   .hero h1 { font-size: 44px; }
-  .hero-visual { aspect-ratio: 4/3; }
+  .custo, .quem { grid-template-columns: 1fr; gap: 32px; }
+  .quem-foto { max-width: 340px; margin: 10px; }
+  .passos { grid-template-columns: 1fr 1fr; }
+  .comp-tabela, .comp-tabela tbody, .comp-tabela tr, .comp-tabela tbody th, .comp-tabela td { display: block; width: 100%; }
+  .comp-tabela thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .comp-tabela tr { margin-bottom: 28px; }
+  .comp-tabela tbody th { font-size: 17px; font-weight: 800; color: var(--escuro); padding: 0 0 10px; border-bottom: 2px solid var(--escuro); }
+  .comp-tabela td { padding: 12px 14px; }
+  .comp-tabela td::before { content: attr(data-col); display: block; font-size: 12px; font-weight: 700; color: #5A6B7A; }
   .menu-toggle { display: flex; }
   nav {
     display: none; position: absolute; top: 100%; left: 0; right: 0;
@@ -507,6 +568,8 @@ footer {
   nav a { padding: 14px 0; font-size: 16px; border-bottom: 1px solid var(--borda); }
   nav a:last-child { border-bottom: 0; }
   .stats { grid-template-columns: repeat(2, 1fr); }
+  .stat { padding: 28px 12px; }
+  .stat-num { font-size: 30px; white-space: nowrap; }
   .stat:nth-child(2) { border-right: 0; }
   .stat:nth-child(1), .stat:nth-child(2) { border-bottom: 1px solid var(--borda); }
   .funciona-grid { grid-template-columns: 1fr; }
@@ -521,7 +584,10 @@ footer {
 }
 @media (max-width: 560px) {
   .hero h1 { font-size: 36px; }
-  .prod-grid { grid-template-columns: 1fr; }
+  .prod-grid, .passos { grid-template-columns: 1fr; }
+  .oferta-aba { font-size: 13px; }
+  .oferta-card { margin: -32px 10px 0; padding: 20px 18px; grid-template-columns: 1fr; }
+  .oferta-card .btn { text-align: center; margin-top: 10px; }
   .cta-header { padding: 10px 14px; font-size: 12px; }
   .logo strong { font-size: 17px; }
 }
@@ -540,6 +606,25 @@ footer {
   nav { padding: 4px 16px 12px; }
 }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="/assets/ghr.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "GHR Compra Programada",
+  "url": "https://ghrcompraprogramada.com/",
+  "image": "https://ghrcompraprogramada.com/img/hero-inicio.jpg",
+  "description": "Representante comercial autorizado da CRED CAR. Compra Programada (modalidade de consórcio) de moto, carro, imóvel e veículos pesados, com data de entrega definida em contrato.",
+  "telephone": "+55 31 97174-6067",
+  "address": { "@type": "PostalAddress", "addressLocality": "Sete Lagoas", "addressRegion": "MG", "addressCountry": "BR" },
+  "founder": { "@type": "Person", "name": "Gustavo Henrique Rocha" },
+  "sameAs": ["https://instagram.com/ghrcompraprogramada"]
+}
+</script>
 
 <!-- Meta Pixel Code -->
 <script>
@@ -583,11 +668,11 @@ src="https://www.facebook.com/tr?id=1429148099177272&ev=PageView&noscript=1"
       <a href="#como-funciona">Como funciona</a>
       <a href="#simulador">Simulador</a>
       <a href="#produtos">Produtos</a>
-      <a href="#por-que">Por que a GHR</a>
+      <a href="#por-que">Quem atende</a>
       <a href="/empresas.html" class="nav-destaque">Para Empresas</a>
       <a href="#faq">Dúvidas</a>
     </nav>
-    <a href="https://wa.me/5531971746067?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20GHR%20e%20quero%20uma%20simula%C3%A7%C3%A3o." class="cta-header" target="_blank">Simular agora →</a>
+    <a href="#simulador" class="cta-header">Simular agora</a>
   </div>
 </header>
 
@@ -596,23 +681,39 @@ src="https://www.facebook.com/tr?id=1429148099177272&ev=PageView&noscript=1"
   <div>
     <div class="hero-tag">// GHR COMPRA PROGRAMADA</div>
     <h1>Sua conquista com <span>data certa.</span></h1>
-    <p>Moto, carro, imóvel ou caminhão — sem sorteio, sem juros abusivos, com prazo de entrega definido em contrato desde o dia da assinatura.</p>
+    <p>Moto, carro, imóvel ou caminhão sem sorteio e sem juros bancários, com a data de entrega definida em contrato desde o dia da assinatura.</p>
     <div class="hero-ctas">
       <a href="#simulador" class="btn btn-primary">Simular agora</a>
-      <a href="#como-funciona" class="btn btn-secondary">Como funciona</a>
+      <a href="https://wa.me/5531971746067?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20GHR%20e%20quero%20uma%20simula%C3%A7%C3%A3o." class="btn btn-secondary" target="_blank" rel="noopener">Falar no WhatsApp</a>
     </div>
   </div>
-  <div class="hero-visual">
-    <img src="img/hero-inicio.jpg" width="1024" height="1024" fetchpriority="high"
-         alt="Casal sorrindo com as chaves na mão em frente à casa nova, com carro e moto na garagem">
+  <!-- Exemplos da vitrine (dados/tabela-produtos.json); o texto abaixo é o da moto, trocado pelas abas -->
+  <div class="hero-oferta">
+    <div class="oferta-abas" role="group" aria-label="Ver exemplo de parcela por produto">
+      <button type="button" class="oferta-aba" data-oferta="moto" aria-pressed="true">Moto</button>
+      <button type="button" class="oferta-aba" data-oferta="carro" aria-pressed="false">Carro</button>
+      <button type="button" class="oferta-aba" data-oferta="imovel" aria-pressed="false">Imóvel</button>
+      <button type="button" class="oferta-aba" data-oferta="pesados" aria-pressed="false">Pesados</button>
+    </div>
+    <div class="hero-visual">
+      <img id="ofertaImg" src="img/hero-inicio.jpg" width="1024" height="1024" fetchpriority="high"
+           alt="Casal sorrindo com as chaves na mão em frente à casa nova, com carro e moto na garagem">
+    </div>
+    <div class="oferta-card" aria-live="polite">
+      <p class="oferta-tag" id="ofertaTag">Exemplo: crédito de R$ 25.000</p>
+      <div class="oferta-valor" id="ofertaValor"><small>79x de</small> R$ 435</div>
+      <p id="ofertaExtra">+ 1ª parcela de R$ 3.435</p>
+      <button type="button" class="btn btn-primary" id="ofertaBtn">Simular moto</button>
+      <p class="oferta-nota">Prazo de <span id="ofertaPrazo">80</span> meses. Valores da tabela vigente, sujeitos a alteração conforme o grupo e a análise de crédito.</p>
+    </div>
   </div>
 </section>
 
 <!-- STATS -->
 <div class="stats">
   <div class="stat">
-    <div class="stat-num">80</div>
-    <div class="stat-label">meses de prazo máximo</div>
+    <div class="stat-num">80 a 240</div>
+    <div class="stat-label">meses de prazo, conforme o produto</div>
   </div>
   <div class="stat">
     <div class="stat-num">120</div>
@@ -624,7 +725,7 @@ src="https://www.facebook.com/tr?id=1429148099177272&ev=PageView&noscript=1"
   </div>
   <div class="stat">
     <div class="stat-num">0</div>
-    <div class="stat-label">sorteios — nunca existiu um</div>
+    <div class="stat-label">sorteios: a data fica no contrato</div>
   </div>
 </div>
 
@@ -654,12 +755,6 @@ src="https://www.facebook.com/tr?id=1429148099177272&ev=PageView&noscript=1"
       <strong>Só duas coisas podem ser prometidas como certeza:</strong> a data contratual e a regra dos 50% a partir do 3º mês. Qualquer outra forma de antecipação é sempre apresentada como possibilidade.
     </div>
 
-    <div class="funciona-grafico">
-      <div class="funciona-grafico-area">
-        <canvas id="graficoComparativo" role="img" aria-label="Gráfico comparando o total pago em um financiamento bancário e na Compra Programada para um crédito de R$ 60.000"></canvas>
-      </div>
-      <p class="funciona-grafico-nota" id="graficoNota"></p>
-    </div>
   </div>
 </section>
 
@@ -693,6 +788,10 @@ src="https://www.facebook.com/tr?id=1429148099177272&ev=PageView&noscript=1"
       <div class="result">
         <div class="result-tag">// Resultado estimado</div>
         <div class="result-row">
+          <span class="result-label">Crédito do plano</span>
+          <span class="result-value" id="outCredito">—</span>
+        </div>
+        <div class="result-row">
           <span class="result-label" id="labelInicial">Parcela inicial</span>
           <span class="result-value" id="outInicial">—</span>
         </div>
@@ -705,7 +804,7 @@ src="https://www.facebook.com/tr?id=1429148099177272&ev=PageView&noscript=1"
           <span class="result-value" id="outPrazo">—</span>
         </div>
         <div class="result-row">
-          <span class="result-label">Total investido</span>
+          <span class="result-label">Total do plano</span>
           <span class="result-value" id="outTotal">—</span>
         </div>
       </div>
@@ -807,53 +906,120 @@ src="https://www.facebook.com/tr?id=1429148099177272&ev=PageView&noscript=1"
   </div>
 </section>
 
-<!-- POR QUE A GHR -->
-<section id="por-que" class="ghr-dark">
+<!-- COMPARATIVO -->
+<section id="comparativo" class="comp-section">
   <div class="container">
-    <div class="section-tag">// Por que a GHR</div>
-    <h2>Confiança não é <span>slogan.</span></h2>
-    <p class="section-sub">É certificação, presença local e clareza em cada etapa da negociação.</p>
+    <div class="section-tag">// Comparativo</div>
+    <h2>Três caminhos, <span>três regras.</span></h2>
+    <p class="section-sub">Cada um serve para um momento diferente. Veja o que muda antes de assinar qualquer contrato.</p>
 
-    <div class="ghr-grid">
-      <div class="ghr-item">
-        <div class="ghr-check">✓</div>
-        <div>
-          <h4>Certificação ABAC PCA-10</h4>
-          <p>Representante certificado no setor, seguindo as regras da categoria — não é "achismo".</p>
-        </div>
+    <table class="comp-tabela">
+      <thead>
+        <tr><td></td><th scope="col" class="ghr">Compra Programada</th><th scope="col">Consórcio com sorteio</th><th scope="col">Financiamento</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Quando recebe</th>
+          <td class="ghr" data-col="Compra Programada">Na data definida em contrato</td>
+          <td data-col="Consórcio com sorteio">Quando for sorteado ou vencer um lance</td>
+          <td data-col="Financiamento">Logo após a aprovação do crédito</td>
+        </tr>
+        <tr>
+          <th scope="row">Custo</th>
+          <td class="ghr" data-col="Compra Programada">Taxa de administração, sem juros bancários</td>
+          <td data-col="Consórcio com sorteio">Taxa de administração, sem juros bancários</td>
+          <td data-col="Financiamento">Juros bancários sobre o saldo devedor</td>
+        </tr>
+        <tr>
+          <th scope="row">Receber antes</th>
+          <td class="ghr" data-col="Compra Programada">Antecipando 50% a partir do 3º mês, a liberação é regra de contrato. De 15% a 40%, é uma possibilidade.</td>
+          <td data-col="Consórcio com sorteio">Por sorteio ou lance, sempre uma possibilidade</td>
+          <td data-col="Financiamento">Não se aplica: o bem sai no início</td>
+        </tr>
+        <tr>
+          <th scope="row">Análise</th>
+          <td class="ghr" data-col="Compra Programada">Flexível e humana, inclusive para renda informal</td>
+          <td data-col="Consórcio com sorteio">Varia conforme a administradora</td>
+          <td data-col="Financiamento">Critérios do banco</td>
+        </tr>
+        <tr>
+          <th scope="row">Combina com</th>
+          <td class="ghr" data-col="Compra Programada">Quem quer planejar com data no contrato</td>
+          <td data-col="Consórcio com sorteio">Quem pode esperar sem data definida</td>
+          <td data-col="Financiamento">Quem precisa do bem agora e aceita pagar juros</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="custo" id="custo" hidden>
+      <div>
+        <h3>Exemplo de custo total para um crédito de R$&nbsp;60.000</h3>
+        <p class="custo-nota" id="graficoNota"></p>
       </div>
-      <div class="ghr-item">
-        <div class="ghr-check">✓</div>
-        <div>
-          <h4>Atendimento local em Sete Lagoas</h4>
-          <p>Nada de central de atendimento distante. Se precisar, dá pra conversar pessoalmente.</p>
+      <div>
+        <div class="custo-linha">
+          <div class="custo-rotulo"><span id="custoFinRotulo">Financiamento</span><strong id="custoFin"></strong></div>
+          <div class="custo-barra"><span id="barraFin"></span></div>
         </div>
-      </div>
-      <div class="ghr-item">
-        <div class="ghr-check">✓</div>
-        <div>
-          <h4>Análise flexível</h4>
-          <p>Renda informal ou alguma restrição no nome não encerram a conversa por aqui.</p>
-        </div>
-      </div>
-      <div class="ghr-item">
-        <div class="ghr-check">✓</div>
-        <div>
-          <h4>Grupos reduzidos</h4>
-          <p>120 participantes por grupo, com 2 entregas garantidas todo mês — a fila anda de verdade.</p>
+        <div class="custo-linha">
+          <div class="custo-rotulo"><span id="custoCPRotulo">Compra Programada</span><strong id="custoCP"></strong></div>
+          <div class="custo-barra"><span id="barraCP" class="ghr-barra"></span></div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- DOCS -->
-<section>
+<!-- QUEM ATENDE -->
+<section id="por-que" class="ghr-dark">
+  <div class="container quem">
+    <div class="quem-foto">
+      <img src="img/gustavo-rocha.jpg" width="562" height="674" loading="lazy" alt="Gustavo Henrique Rocha, de terno, proprietário da GHR Compra Programada">
+    </div>
+    <div>
+      <div class="section-tag">// Quem atende você</div>
+      <h2>Confiança não é <span>slogan.</span></h2>
+      <p class="section-sub">Você fala direto com Gustavo Henrique Rocha, da primeira dúvida à assinatura do contrato.</p>
+
+      <div class="ghr-grid">
+        <div class="ghr-item">
+          <div class="ghr-check">✓</div>
+          <div><h4>Mais de 14 anos de consórcio</h4><p>Experiência para explicar cada regra antes da assinatura.</p></div>
+        </div>
+        <div class="ghr-item">
+          <div class="ghr-check">✓</div>
+          <div><h4>Certificação ABAC PCA-10</h4><p>Profissional certificado pela associação do setor de consórcios.</p></div>
+        </div>
+        <div class="ghr-item">
+          <div class="ghr-check">✓</div>
+          <div><h4>Representante autorizado CRED CAR</h4><p>O pagamento é feito nos canais oficiais da administradora, nunca na conta de vendedor.</p></div>
+        </div>
+        <div class="ghr-item">
+          <div class="ghr-check">✓</div>
+          <div><h4>Sete Lagoas e outros estados</h4><p>Atendimento presencial em Sete Lagoas (MG) e a distância em MS, PR, GO, RS, SP, DF, CE e MT.</p></div>
+        </div>
+      </div>
+
+      <a href="https://wa.me/5531971746067?text=Ol%C3%A1%2C%20Gustavo%21%20Vim%20pelo%20site%20e%20quero%20tirar%20uma%20d%C3%BAvida." class="btn btn-primary" target="_blank" rel="noopener">Falar com Gustavo</a>
+    </div>
+  </div>
+</section>
+
+<!-- PASSO A PASSO E DOCUMENTOS -->
+<section id="passo-a-passo">
   <div class="container">
     <div class="section-tag">// Como aderir</div>
-    <h2>Documentação <span>simples.</span></h2>
-    <p class="section-sub">Sem burocracia excessiva — isso é o que costuma ser pedido para dar entrada.</p>
+    <h2>Da simulação <span>à entrega.</span></h2>
+    <p class="section-sub">Quatro etapas, sem compromisso até a assinatura.</p>
 
+    <ol class="passos">
+      <li><h3>Simule</h3><p>Escolha o produto e o crédito no simulador e veja as parcelas da tabela vigente.</p></li>
+      <li><h3>Converse</h3><p>Envie a simulação pelo WhatsApp e tire suas dúvidas sobre prazo, custo e antecipação.</p></li>
+      <li><h3>Análise e contrato</h3><p>Seu perfil passa por análise. Você lê a data de entrega e as regras antes de assinar.</p></li>
+      <li><h3>Receba o bem</h3><p>O crédito sai na data do contrato, ou antes, conforme as regras de antecipação.</p></li>
+    </ol>
+
+    <h3 class="docs-titulo">Documentos que costumam ser pedidos</h3>
     <div class="docs-list">
       <div class="doc-row"><div class="doc-check">✓</div>RG e CPF (ou CNH)</div>
       <div class="doc-row"><div class="doc-check">✓</div>Comprovante de residência atualizado</div>
@@ -862,7 +1028,7 @@ src="https://www.facebook.com/tr?id=1429148099177272&ev=PageView&noscript=1"
     </div>
 
     <p class="docs-nota">
-      Renda informal ou nome com restrição? Fazemos uma análise flexível do seu perfil — <a href="https://wa.me/5531971746067" target="_blank">chame no WhatsApp</a> e conte seu caso.
+      Renda informal ou nome com restrição? Fazemos uma análise flexível do seu perfil: <a href="https://wa.me/5531971746067" target="_blank" rel="noopener" style="color: inherit;">chame no WhatsApp</a> e conte seu caso.
     </p>
   </div>
 </section>
@@ -900,7 +1066,7 @@ src="https://www.facebook.com/tr?id=1429148099177272&ev=PageView&noscript=1"
       </div>
       <div class="faq-item">
         <div class="faq-q">Qual a diferença entre consórcio e financiamento?</div>
-        <div class="faq-a">No financiamento, você paga juros bancários sobre o valor. Na Compra Programada, você paga uma taxa de administração diluída no plano — sem juros. Além disso, no financiamento a análise é rígida; aqui, é flexível e humana.</div>
+        <div class="faq-a">No financiamento, você paga juros bancários sobre o valor. Na Compra Programada, você paga uma taxa de administração diluída no plano, sem juros bancários. Além disso, no financiamento a análise é rígida; aqui, é flexível e humana.</div>
       </div>
       <div class="faq-item">
         <div class="faq-q">Preciso dar entrada?</div>
@@ -945,6 +1111,7 @@ src="https://www.facebook.com/tr?id=1429148099177272&ev=PageView&noscript=1"
       <a href="#como-funciona">Como funciona</a>
       <a href="#simulador">Simulador</a>
       <a href="#produtos">Produtos</a>
+      <a href="#comparativo">Comparativo</a>
       <a href="#faq">Dúvidas</a>
     </div>
   </div>
@@ -1046,6 +1213,7 @@ function calcular() {
   const linha = acharLinha(valor);
   if (!linha) return;
   const [cred, v1, v2] = linha;
+  document.getElementById('outCredito').textContent = fmt(cred);
   const prazo = TABELAS[estado.mod].prazo;
   let parcelaInicial, parcelaPrincipal, totalPago, labelIni, labelPrin;
 
@@ -1101,16 +1269,58 @@ function calcular() {
 }
 
 // Eventos
-document.querySelectorAll('.mod-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.mod-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    estado.mod = btn.dataset.mod;
-    popularPlanos();
-    atualizarRange();
-    calcular();
+// Troca o produto do simulador; plano e crédito são opcionais (senão, o primeiro plano e o menor crédito)
+function escolherProduto(mod, plano, credito) {
+  document.querySelectorAll('.mod-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mod === mod);
+    b.setAttribute('aria-pressed', String(b.dataset.mod === mod));
   });
-});
+  estado.mod = mod;
+  popularPlanos();
+  if (plano) document.getElementById('plano').value = estado.tipoAtual = plano;
+  if (credito) document.getElementById('credito').value = credito;
+  atualizarRange();
+  calcular();
+}
+document.querySelectorAll('.mod-btn').forEach(btn => btn.addEventListener('click', () => escolherProduto(btn.dataset.mod)));
+
+// ============ OFERTA DO TOPO: exemplo vigente de cada produto ("vitrine" do JSON) ============
+const OFERTA = {
+  moto: { botao: "Simular moto", img: "img/hero-moto.jpg", alt: "Cliente com a moto nova" },
+  carro: { botao: "Simular carro", img: "img/hero-carro.jpg", alt: "Família com a chave do carro novo, pronta para viajar" },
+  imovel: { botao: "Simular imóvel", img: "img/hero-imovel.jpg", alt: "Família em frente à casa nova" },
+  pesados: { botao: "Simular caminhão", img: "img/hero-pesados.jpg", alt: "Motorista ao lado do caminhão" }
+};
+let ofertaAtual = "moto";
+const reais = v => 'R$\u00a0' + v.toLocaleString('pt-BR', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 });
+
+function mostrarOferta(t, mod) {
+  ofertaAtual = mod;
+  const { plano, credito } = t.vitrine[mod];
+  const { tabela, segmentos } = t.planos[mod][plano];
+  const linha = t.tabelas[tabela].find(l => l[0] === credito);
+  // destaque: a parcela que mais se repete; a outra parte do plano aparece logo abaixo
+  const principal = segmentos.reduce((a, b) => (b.qtd > a.qtd ? b : a));
+  const outras = segmentos.filter(s => s !== principal);
+  document.getElementById('ofertaTag').textContent = 'Exemplo: crédito de ' + reais(credito);
+  document.getElementById('ofertaValor').innerHTML = `<small>${principal.qtd}x de</small> ${reais(linha[principal.coluna])}`;
+  document.getElementById('ofertaExtra').textContent = outras.map(s =>
+    (s.qtd === 1 ? '+ 1ª parcela de ' : `+ ${s.qtd} primeiras de `) + reais(linha[s.coluna])).join(' ');
+  document.getElementById('ofertaPrazo').textContent = segmentos.reduce((a, s) => a + s.qtd, 0);
+  document.getElementById('ofertaBtn').textContent = OFERTA[mod].botao;
+  document.querySelectorAll('.oferta-aba').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.oferta === mod)));
+}
+document.querySelectorAll('.oferta-aba').forEach(b => b.addEventListener('click', () => tabelaProdutos.then(t => {
+  mostrarOferta(t, b.dataset.oferta);
+  const img = document.getElementById('ofertaImg');
+  img.src = OFERTA[b.dataset.oferta].img;
+  img.alt = OFERTA[b.dataset.oferta].alt;
+})));
+document.getElementById('ofertaBtn').addEventListener('click', () => tabelaProdutos.then(t => {
+  const v = t.vitrine[ofertaAtual];
+  escolherProduto(ofertaAtual, v.plano, v.credito);
+  document.getElementById('simulador').scrollIntoView();
+}));
 document.getElementById('plano').addEventListener('change', e => {
   estado.tipoAtual = e.target.value;
   atualizarRange(); calcular();
@@ -1142,15 +1352,16 @@ tabelaProdutos.then(t => {
   TABELAS.imovel.b77 = t.tabelas.imovelB77;
   TABELAS.pesados.convencional = t.tabelas.pesadosConvencional120;
   TABELAS.pesados.flex = t.tabelas.pesadosFlex120;
-  popularPlanos();
-  atualizarRange();
-  calcular();
+  // links de anúncio podem abrir direto num produto: /?produto=carro#simulador
+  const pedido = new URLSearchParams(location.search).get('produto');
+  const inicial = t.vitrine[pedido] ? pedido : 'moto';
+  escolherProduto(inicial, t.vitrine[inicial].plano, t.vitrine[inicial].credito);
+  mostrarOferta(t, inicial);
 });
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
-// ============ GRÁFICO COMPARATIVO (seção Como funciona) ============
+// ============ CUSTO TOTAL (seção Comparativo) ============
 // espera a tabela de produtos carregar (dados/tabela-produtos.json)
 tabelaProdutos.then(function () {
   const CREDITO = 60000;
@@ -1168,78 +1379,19 @@ tabelaProdutos.then(function () {
   const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 
   document.getElementById('graficoNota').textContent =
-    `Simulação ilustrativa para crédito de ${brl(CREDITO)}. Financiamento: ${FIN_PRAZO}x de ${brl(parcelaFin)} ` +
-    `a ${(FIN_TAXA_MES * 100).toLocaleString('pt-BR')}% a.m. (tabela Price). Compra Programada: tabela CRED CAR de moto, ` +
-    `1 parcela de ${brl(linhaCP[1])} + 79x de ${brl(linhaCP[2])} (80 meses). Valores sujeitos a reajuste conforme contrato.`;
+    `Simulação ilustrativa, com prazos diferentes. Financiamento: ${FIN_PRAZO}x de ${brl(parcelaFin)}, com taxa de exemplo de ` +
+    `${(FIN_TAXA_MES * 100).toLocaleString('pt-BR')}% ao mês (tabela Price), sem entrada. Compra Programada: tabela CRED CAR 80x, ` +
+    `1 parcela de ${brl(linhaCP[1])} + 79x de ${brl(linhaCP[2])}. Valores sujeitos a reajuste conforme contrato.`;
 
-  const canvas = document.getElementById('graficoComparativo');
-  if (!window.Chart || !canvas) return;
-  Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif";
-
-  // Escreve o valor em cima de cada barra (útil no celular, onde não há hover)
-  const valoresNasBarras = {
-    id: 'valoresNasBarras',
-    afterDatasetsDraw(chart) {
-      const { ctx } = chart;
-      ctx.save();
-      ctx.font = "800 15px -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif";
-      ctx.fillStyle = '#FFFFFF';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-      chart.getDatasetMeta(0).data.forEach((barra, i) => {
-        ctx.fillText(brl(chart.data.datasets[0].data[i]), barra.x, barra.y - 8);
-      });
-      ctx.restore();
-    }
-  };
-
-  new Chart(canvas, {
-    type: 'bar',
-    data: {
-      labels: ['Financiamento bancário', 'Compra Programada'],
-      datasets: [{
-        data: [totalFin, totalCP],
-        backgroundColor: ['#C53030', '#33CC66'],
-        borderWidth: 0,
-        maxBarThickness: 140
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        title: {
-          display: true,
-          text: 'Quanto você paga de verdade',
-          color: '#FFFFFF',
-          align: 'start',
-          font: { size: 18, weight: '800' },
-          padding: { bottom: 20 }
-        },
-        tooltip: {
-          callbacks: { label: item => ' Total pago: ' + brl(item.raw) }
-        }
-      },
-      scales: {
-        x: {
-          ticks: { color: '#FFFFFF', font: { size: 13, weight: '700' } },
-          grid: { display: false },
-          border: { color: '#2A3540' }
-        },
-        y: {
-          beginAtZero: true,
-          suggestedMax: Math.max(totalFin, totalCP) * 1.15,  // espaço para o valor acima da barra
-          ticks: {
-            color: '#A0A8B0',
-            callback: v => 'R$ ' + (v / 1000).toLocaleString('pt-BR') + ' mil'
-          },
-          grid: { color: 'rgba(255,255,255,0.08)' },
-          border: { display: false }
-        }
-      }
-    },
-    plugins: [valoresNasBarras]
+  document.getElementById('custoFinRotulo').textContent = `Financiamento em ${FIN_PRAZO} meses`;
+  document.getElementById('custoCPRotulo').textContent = 'Compra Programada em 80 meses';
+  document.getElementById('custoFin').textContent = brl(totalFin);
+  document.getElementById('custoCP').textContent = brl(totalCP);
+  document.getElementById('custo').hidden = false;
+  const maior = Math.max(totalFin, totalCP);
+  requestAnimationFrame(() => {
+    document.getElementById('barraFin').style.width = totalFin / maior * 100 + '%';
+    document.getElementById('barraCP').style.width = totalCP / maior * 100 + '%';
   });
 });
 </script>
@@ -1281,5 +1433,6 @@ tabelaProdutos.then(function () {
 })();
 </script>
 
+<script src="/assets/ghr.js"></script>
 </body>
 </html>

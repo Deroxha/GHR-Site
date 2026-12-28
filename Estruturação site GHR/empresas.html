@@ -454,6 +454,10 @@ footer {
   nav { padding: 4px 16px 12px; }
 }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="/assets/ghr.css">
 
 <!-- Meta Pixel Code -->
 <script>
@@ -575,7 +579,7 @@ src="https://www.facebook.com/tr?id=1429148099177272&ev=PageView&noscript=1"
       <div class="setor-card">
         <div class="setor-icon">🤝</div>
         <h3>Locadoras e Revendas</h3>
-        <p>Amplie o portfólio de veículos com planejamento de aquisição sem juros.</p>
+        <p>Amplie o portfólio de veículos com planejamento de aquisição sem juros bancários.</p>
       </div>
     </div>
   </div>
@@ -695,10 +699,10 @@ src="https://www.facebook.com/tr?id=1429148099177272&ev=PageView&noscript=1"
 
       <div class="field">
         <label for="credito">Valor do crédito (por veículo)</label>
-        <input type="number" id="credito" min="50000" max="500000" step="10000" value="300000">
-        <input type="range" id="creditoRange" min="50000" max="500000" step="10000" value="300000">
+        <input type="number" id="credito" min="220000" max="500000" step="1000" value="300000">
+        <input type="range" id="creditoRange" min="220000" max="500000" step="1000" value="300000">
         <div style="display:flex;justify-content:space-between;font-size:11px;color:#5A6B7A;margin-top:4px;font-family:var(--mono);">
-          <span>R$ 50.000</span><span>R$ 500.000</span>
+          <span id="rangeMin">R$ 220.000</span><span id="rangeMax">R$ 500.000</span>
         </div>
       </div>
 
@@ -718,6 +722,10 @@ src="https://www.facebook.com/tr?id=1429148099177272&ev=PageView&noscript=1"
       <div class="result">
         <div class="result-tag">// Resultado estimado</div>
         <div class="result-row">
+          <span class="result-label">Crédito do plano</span>
+          <span class="result-value" id="outCredito">—</span>
+        </div>
+        <div class="result-row">
           <span class="result-label" id="labelInicial">Parcela inicial</span>
           <span class="result-value" id="outInicial">—</span>
         </div>
@@ -730,11 +738,11 @@ src="https://www.facebook.com/tr?id=1429148099177272&ev=PageView&noscript=1"
           <span class="result-value" id="outPrazo">120 meses</span>
         </div>
         <div class="result-row">
-          <span class="result-label">Total investido (1 veículo)</span>
+          <span class="result-label">Total do plano (1 veículo)</span>
           <span class="result-value" id="outTotal">—</span>
         </div>
         <div class="result-row">
-          <span class="result-label">Total investido (frota)</span>
+          <span class="result-label">Total dos planos (frota)</span>
           <span class="result-value" id="outTotalFrota" style="color:var(--verde);">—</span>
         </div>
       </div>
@@ -920,6 +928,13 @@ const TABELAS = {
   }
 };
 
+// planos disponíveis em cada modalidade (carro só tem o MIX FLEX 12 + 108)
+const PLANOS = {
+  pesados: { CONV: "Convencional — 1ª parcela alta + restantes menores", FLEX: "Flex — 1º a 12º menor + 13º em diante maior" },
+  carro: { FLEX: "MIX FLEX — 12 parcelas menores + 108 maiores" },
+  moto: { CONV: "Plano A — 1ª parcela alta + 79 menores" }
+};
+
 const WHATSAPP = "5531971746067";
 const fmt = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 });
 
@@ -944,6 +959,7 @@ function calcular() {
   }
 
   const [cred, v1, v2] = acharLinha(tabela, credito);
+  document.getElementById('outCredito').textContent = fmt(cred);
   let parcelaInicial, parcelaPrincipal, totalPago, labelIni, labelPrin;
 
   if (tipo === "FLEX" && t.flex.length > 0) {
@@ -969,24 +985,30 @@ function calcular() {
     `• Modalidade: ${t.nome}\n` +
     `• Crédito por veículo: ${fmt(cred)}\n` +
     `• Quantidade: ${qtd} veículo(s)\n` +
-    `• Plano: ${tipo === "FLEX" ? "Flex" : "Convencional"}\n` +
+    `• Plano: ${PLANOS[mod][tipo]}\n` +
     `• Parcela inicial: ${fmt(parcelaInicial)}\n` +
     `• Parcela principal: ${fmt(parcelaPrincipal)}`
   );
   document.getElementById('ctaWhats').href = `https://wa.me/${WHATSAPP}?text=${msg}`;
 }
 
-document.getElementById('modalidade').addEventListener('change', () => {
+function trocarModalidade() {
   const mod = document.getElementById('modalidade').value;
   const t = TABELAS[mod];
+  document.getElementById('plano').innerHTML =
+    Object.entries(PLANOS[mod]).map(([id, nome]) => `<option value="${id}">${nome}</option>`).join('');
+  const linhas = t.conv.length ? t.conv : t.flex;
   const range = document.getElementById('creditoRange');
   const input = document.getElementById('credito');
-  const min = t.conv[0][0], max = t.conv[t.conv.length-1][0];
-  range.min = min; range.max = max;
+  const min = linhas[0][0], max = linhas[linhas.length-1][0];
+  range.min = input.min = min; range.max = input.max = max;
   if (+input.value < min || +input.value > max) input.value = min;
   range.value = input.value;
+  document.getElementById('rangeMin').textContent = 'R$ ' + min.toLocaleString('pt-BR');
+  document.getElementById('rangeMax').textContent = 'R$ ' + max.toLocaleString('pt-BR');
   calcular();
-});
+}
+document.getElementById('modalidade').addEventListener('change', trocarModalidade);
 document.getElementById('credito').addEventListener('input', e => {
   document.getElementById('creditoRange').value = e.target.value;
   calcular();
@@ -1006,9 +1028,9 @@ tabelaProdutos.then(t => {
   const v = t.tabelas.veiculos80;
   TABELAS.pesados.conv = t.tabelas.pesadosConvencional120;
   TABELAS.pesados.flex = t.tabelas.pesadosFlex120;
-  TABELAS.carro.conv = t.tabelas.carroMix120;
+  TABELAS.carro.flex = t.tabelas.carroMix120;
   TABELAS.moto.conv = v.filter(l => l[0] <= 60000).map(l => [l[0], l[1], l[5]]);
-  calcular();
+  trocarModalidade();
 });
 </script>
 
@@ -1049,5 +1071,6 @@ tabelaProdutos.then(t => {
 })();
 </script>
 
+<script src="/assets/ghr.js"></script>
 </body>
 </html>

@@ -1,0 +1,29 @@
+/* Ajustes comuns a todas as páginas (carregado depois do <style> de cada uma). */
+
+/* Fonte oficial da marca */
+body, button, input, select, textarea {
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Etiquetas pequenas: verde vibrante só em fundo escuro; em fundo claro, o verde escuro da marca (legível) */
+.section-tag, .field label, .hero-tag { color: var(--verde-escuro); }
+.funciona-dark .section-tag, .ghr-dark .section-tag, .modelos-section .section-tag,
+.benef-dark .section-tag, .cta-final .section-tag, .hero-inner .hero-tag { color: var(--verde); }
+
+/* A Poppins é mais larga: itens do menu não quebram e encolhem em telas médias */
+nav a, .cta-header { white-space: nowrap; }
+@media (min-width: 961px) { nav { gap: 20px; } }
+@media (min-width: 961px) and (max-width: 1180px) {
+  .header-inner, nav { gap: 13px; }
+  nav a { font-size: 13px; }
+  .logo { font-size: 14px; }
+  .cta-header { padding: 12px 14px; }
+}
+
+/* WhatsApp sempre à mão, também no computador */
+.wa-float { display: flex; }
+
+/* Dúvidas: abre com mouse ou teclado; resposta fechada fica fora da leitura de tela */
+.faq-q:focus-visible { outline: 3px solid var(--verde); outline-offset: 3px; }
+.faq-a { visibility: hidden; }
+.faq-item.open .faq-a { visibility: visible; max-height: 900px; }
